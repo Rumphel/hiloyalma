@@ -167,7 +167,13 @@ export const ui = {
         'products.empty': 'No hay productos.',
         'products.confirmDelete': '¿Eliminar',
         'products.newStock': 'Nuevo stock',
-        'products.newPrice': 'Nuevo precio'
+        'products.newPrice': 'Nuevo precio',
+
+    'orders.client': 'Cliente',
+    'orders.date': 'Fecha',
+    'orders.total': 'Total',
+    'orders.state': 'Estado',
+    'orders.product': 'Producto',
   },
   en: {
     'meta.description': 'Crochet workshop in Guadalajara: hand-made figures, keychains and home decor.',
@@ -332,7 +338,13 @@ export const ui = {
     'products.empty': 'No products found.',
     'products.confirmDelete': 'Delete',
     'products.newStock': 'New stock',
-    'products.newPrice': 'New price'
+    'products.newPrice': 'New price',
+
+    'orders.client': 'Client',
+    'orders.date': 'Date',
+    'orders.total': 'Total',
+    'orders.state': 'State',
+    'orders.product': 'Product',
   },
 } as const
 

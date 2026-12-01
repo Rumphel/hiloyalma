@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react'
 import { getAdminOrders, updateOrderStatus } from '../api/admin'
 import { ORDER_STATUSES, STATUS_LABELS } from '../lib/config'
 
-export default function Orders() {
+import { localePath } from '../../i18n/routing.js'
+import { getT } from '../../i18n/ui'
+
+export default function Orders({ lang = "es" }) {
+  const t = getT(lang)
+
   const [orders, setOrders] = useState([])
   const [error, setError] = useState('')
 
@@ -36,11 +41,11 @@ export default function Orders() {
         <table className="table">
           <thead>
             <tr>
-              <th>Cliente</th>
-              <th>Fecha</th>
-              <th>Total</th>
-              <th>Estado</th>
-              <th>Productos</th>
+              <th>{t('orders.client')}</th>
+              <th>{t('orders.date')}</th>
+              <th>{t('orders.total')}</th>
+              <th>{t('orders.state')}</th>
+              <th>{t('orders.product')}</th>
             </tr>
           </thead>
           <tbody>
