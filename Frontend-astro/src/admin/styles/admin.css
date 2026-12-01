@@ -42,6 +42,7 @@ body {
 
 .admin-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
 }
 
@@ -102,6 +103,7 @@ body {
   width: calc(100% - 250px);
   padding: 28px;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .topbar {
@@ -393,6 +395,7 @@ body {
 
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: 20px;

@@ -6,6 +6,12 @@ import ProductCard from '../components/ProductCard.astro'
 import { fetchProducts } from '../api/catalog'
 import '../styles/Home.css'
 
+import { langFromPath, localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+const lang = Astro.locals.lang
+const t = getT(lang)
+
 const { items: featured }: { items: any[] } = await fetchProducts({ page: 1, pageSize: 6 })
 ---
 <Layout>
@@ -16,7 +22,7 @@ const { items: featured }: { items: any[] } = await fetchProducts({ page: 1, pag
       <Sidebar />
 
       <main class="home__main">
-        <h2 class="home__section-title">Piezas destacadas</h2>
+        <h2 class="home__section-title">{t('index.pieces')}</h2>
         <div class="home__grid">
           {featured.map((product) => <ProductCard product={product} />)}
         </div>
@@ -27,19 +33,12 @@ const { items: featured }: { items: any[] } = await fetchProducts({ page: 1, pag
 
     <section class="home__context">
       <div>
-        <h2>Hecho por encargo</h2>
-        <p>
-          Cada figura empieza a tejerse cuando confirmas tu
-          pedido. Por eso el tiempo de entrega varía según la pieza y las
-          personalizaciones que elijas, lo verás reflejado en cada producto.
-        </p>
+        <h2>{t('index.byOrder')}</h2>
+        <p>{t('index.info1')}</p>
       </div>
       <div>
-        <h2>Personaliza tu producto</h2>
-        <p>
-          Desde la página de cada producto puedes escribir una indicación de
-          personalización y elegir un empaque de regalo antes de pasar al carrito.
-        </p>
+        <h2>{t('index.custom')}</h2>
+        <p>{t('index.info2')}</p>
       </div>
     </section>
   </div>

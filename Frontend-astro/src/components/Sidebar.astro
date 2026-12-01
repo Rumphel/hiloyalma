@@ -2,15 +2,23 @@
 import { fetchCategories } from '../api/catalog'
 import './Sidebar.css'
 
+import { localizeCategory } from '../i18n/catalog'
+
+import { langFromPath, localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+const lang = Astro.locals.lang
+const t = getT(lang)
+
 const categories: any[] = await fetchCategories()
 ---
 <aside class="sidebar" aria-label="Filtros y colecciones">
   <div class="sidebar__block">
-    <h2 class="sidebar__title">Colecciones</h2>
+    <h2 class="sidebar__title">{t('sidebar.colections')}</h2>
     <ul class="sidebar__list">
       {categories.map((cat) => (
         <li>
-          <a href={`/categoria/${cat.slug}`} class="sidebar__link">{cat.name}</a>
+          <a href={localePath(`/categoria/${cat.slug}`, lang)} class="sidebar__link">{localizeCategory(cat, lang).name}</a>
         </li>
       ))}
     </ul>

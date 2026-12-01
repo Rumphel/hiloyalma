@@ -2,18 +2,22 @@
 import { Image } from 'astro:assets'
 import heroImg from '../assets/heroImg2.png'
 import './Hero.css'
+
+import { langFromPath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+const t = getT(Astro.locals.lang)
 ---
 <section class="hero">
   <div class="hero__text">
-    <p class="hero__eyebrow">Taller de crochet · Guadalajara</p>
+    <p class="hero__eyebrow">{t('hero.eyebrow')}</p>
     <h1 class="hero__title">
-      Pequeñas piezas,
+      {t('hero.title1')}
       <br />
-      hechas para quedarse.
+      {t('hero.title2')}
     </h1>
     <p class="hero__subtitle">
-      Figuras, llaveros y decoración tejidos a mano, con tiempo y atención
-      al detalle. Elige una pieza o hazla tuya.
+      {t('hero.subtitle')}
     </p>
   </div>
   <div class="hero__image" aria-hidden="true">

@@ -1,5 +1,7 @@
-import { imageUrl } from '../../lib/images'
+
 import React, { useEffect, useState } from 'react'
+import { getT } from '../../i18n/ui'
+
 import {
   createProduct,
   deleteProduct,
@@ -13,7 +15,9 @@ import {
   updateProductImage,
 } from '../api/admin'
 
-function ProductForm({ product, categories, onClose, onSaved }) {
+function ProductForm({ product, categories, onClose, onSaved, lang = 'es' }) {
+  const t = getT(lang)
+
   const [form, setForm] = useState({
     name: product?.name || '',
     description: product?.description || '',
@@ -23,6 +27,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
     categoryId: product?.categoryId || categories[0]?.id || '',
     slug: '',
   })
+
   const [file, setFile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -32,51 +37,61 @@ function ProductForm({ product, categories, onClose, onSaved }) {
   }
 
   async function submit(e) {
-  e.preventDefault()
-  setBusy(true)
-  setError('')
-  try {
-    let saved
-    if (product) {
-      saved = await updateProduct(product.id, {
-        name: form.name,
-        description: form.description,
-        price: Number(form.price),
-        currency: form.currency,
-        stock: Number(form.stock),
-        categoryId: form.categoryId,
-      })
-      if (file) {
-        const url = await uploadProductImage(file)
-        saved = await updateProductImage(product.id, url)
-      }
-    } else {
-      const imageUrls = []
-      if (file) imageUrls.push(await uploadProductImage(file))
+    e.preventDefault()
+    setBusy(true)
+    setError('')
 
-      saved = await createProduct({
-        name: form.name,
-        description: form.description,
-        price: Number(form.price),
-        currency: form.currency,
-        stock: Number(form.stock),
-        categoryId: form.categoryId,
-        imageUrls,
-      })
+    try {
+      let saved
+
+      if (product) {
+        saved = await updateProduct(product.id, {
+          name: form.name,
+          description: form.description,
+          price: Number(form.price),
+          currency: form.currency,
+          stock: Number(form.stock),
+          categoryId: form.categoryId,
+        })
+
+        if (file) {
+          const url = await uploadProductImage(file)
+          saved = await updateProductImage(product.id, url)
+        }
+      } else {
+        const imageUrls = []
+
+        if (file) {
+          imageUrls.push(await uploadProductImage(file))
+        }
+
+        saved = await createProduct({
+          name: form.name,
+          description: form.description,
+          price: Number(form.price),
+          currency: form.currency,
+          stock: Number(form.stock),
+          categoryId: form.categoryId,
+          imageUrls,
+        })
+      }
+
+      onSaved(saved)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
     }
-    onSaved(saved)
-  } catch (err) {
-    setError(err.message)
-  } finally {
-    setBusy(false)
   }
-}
 
   return (
     <div className="modal-backdrop">
       <div className="modal">
         <div className="modal-head">
-          <h2>{product ? 'Editar producto' : 'Nuevo producto'}</h2>
+          <h2>
+            {product ? t('products.edit') : t('products.new')}
+          </h2>
+
           <button className="btn secondary" onClick={onClose}>
             ×
           </button>
@@ -87,15 +102,16 @@ function ProductForm({ product, categories, onClose, onSaved }) {
         <form className="form" onSubmit={submit}>
           <div className="grid grid-2">
             <div className="field">
-              <label>Nombre</label>
+              <label>{t('products.name')}</label>
               <input
                 value={form.name}
                 onChange={(e) => set('name', e.target.value)}
                 required
               />
             </div>
+
             <div className="field">
-              <label>Categoría</label>
+              <label>{t('products.category')}</label>
               <select
                 value={form.categoryId}
                 onChange={(e) => set('categoryId', e.target.value)}
@@ -111,7 +127,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
           </div>
 
           <div className="field">
-            <label>Descripción</label>
+            <label>{t('products.description')}</label>
             <textarea
               value={form.description}
               onChange={(e) => set('description', e.target.value)}
@@ -121,7 +137,7 @@ function ProductForm({ product, categories, onClose, onSaved }) {
 
           <div className="grid grid-2">
             <div className="field">
-              <label>Precio</label>
+              <label>{t('products.price')}</label>
               <input
                 type="number"
                 min="0"
@@ -131,16 +147,18 @@ function ProductForm({ product, categories, onClose, onSaved }) {
                 required
               />
             </div>
+
             <div className="field">
-              <label>Moneda</label>
+              <label>{t('products.currency')}</label>
               <input
                 value={form.currency}
                 onChange={(e) => set('currency', e.target.value)}
                 required
               />
             </div>
+
             <div className="field">
-              <label>Stock</label>
+              <label>{t('products.stock')}</label>
               <input
                 type="number"
                 min="0"
@@ -149,21 +167,28 @@ function ProductForm({ product, categories, onClose, onSaved }) {
                 required
               />
             </div>
+
             <div className="field">
-              <label>Imagen</label>
+              <label>{t('products.image')}</label>
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}/>
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+              />
             </div>
           </div>
 
           <div className="actions">
             <button className="btn" disabled={busy}>
-              {busy ? 'Guardando...' : 'Guardar'}
+              {busy ? t('products.saving') : t('products.save')}
             </button>
-            <button type="button" className="btn secondary" onClick={onClose}>
-              Cancelar
+
+            <button
+              type="button"
+              className="btn secondary"
+              onClick={onClose}
+            >
+              {t('products.cancel')}
             </button>
           </div>
         </form>
@@ -172,7 +197,9 @@ function ProductForm({ product, categories, onClose, onSaved }) {
   )
 }
 
-export default function Products() {
+export default function Products({ lang = 'es' }) {
+  const t = getT(lang)
+
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [edit, setEdit] = useState(null)
@@ -198,7 +225,8 @@ export default function Products() {
   )
 
   async function remove(p) {
-    if (!confirm(`¿Eliminar ${p.name}?`)) return
+    if (!confirm(`${t('products.confirmDelete')} ${p.name}?`)) return
+
     try {
       await deleteProduct(p.id)
       load()
@@ -208,8 +236,9 @@ export default function Products() {
   }
 
   async function stock(p) {
-    const v = prompt('Nuevo stock', p.stock)
+    const v = prompt(t('products.newStock'), p.stock)
     if (v === null) return
+
     try {
       await updateProductStock(p.id, Number(v))
       load()
@@ -219,8 +248,9 @@ export default function Products() {
   }
 
   async function price(p) {
-    const v = prompt('Nuevo precio', p.price)
+    const v = prompt(t('products.newPrice'), p.price)
     if (v === null) return
+
     try {
       await updateProductPrice(p.id, Number(v), p.currency)
       load()
@@ -232,7 +262,10 @@ export default function Products() {
   async function publish(p) {
     try {
       await setProductPublication(p.id, !p.isPublished)
-    } catch {}
+    } catch (e) {
+      setError(e.message)
+    }
+
     load()
   }
 
@@ -247,10 +280,11 @@ export default function Products() {
               setShow(true)
             }}
           >
-            + Nuevo producto
+            + {t('products.new')}
           </button>
+
           <input
-            placeholder="Buscar producto..."
+            placeholder={t('products.search')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             style={{
@@ -269,33 +303,54 @@ export default function Products() {
         <table className="table">
           <thead>
             <tr>
-              <th>Producto</th>
-              <th>Categoría</th>
-              <th>Precio</th>
-              <th>Stock</th>
-              <th>Estado</th>
-              <th>Acciones</th>
+              <th>{t('products.product')}</th>
+              <th>{t('products.category')}</th>
+              <th>{t('products.price')}</th>
+              <th>{t('products.stock')}</th>
+              <th>{t('products.status')}</th>
+              <th>{t('products.actions')}</th>
             </tr>
           </thead>
+
           <tbody>
             {list.map((p) => (
               <tr key={p.id}>
                 <td>
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: 10,
+                      alignItems: 'center',
+                    }}
+                  >
                     {p.images?.[0]?.url ? (
-                      <img className="thumb" src={p.images[0].url} alt={p.name} />
+                      <img
+                        className="thumb"
+                        src={p.images[0].url}
+                        alt={p.name}
+                      />
                     ) : (
                       <div className="thumb" />
                     )}
+
                     <span>{p.name}</span>
                   </div>
                 </td>
+
                 <td>{p.categoryName}</td>
+
                 <td>
                   {p.price} {p.currency}
                 </td>
+
                 <td>{p.stock}</td>
-                <td>{p.isPublished === false ? 'Oculto' : 'Publicado'}</td>
+
+                <td>
+                  {p.isPublished === false
+                    ? t('products.hidden')
+                    : t('products.published')}
+                </td>
+
                 <td>
                   <div className="actions">
                     <button
@@ -305,16 +360,14 @@ export default function Products() {
                         setShow(true)
                       }}
                     >
-                      Editar
+                      {t('products.edit')}
                     </button>
-                    {/*<button className="btn secondary" onClick={() => price(p)}>
-                      Precio
-                    </button>
-                    <button className="btn secondary" onClick={() => stock(p)}>
-                      Stock
-                    </button>*/}
-                    <button className="btn danger" onClick={() => remove(p)}>
-                      Eliminar
+
+                    <button
+                      className="btn danger"
+                      onClick={() => remove(p)}
+                    >
+                      {t('products.delete')}
                     </button>
                   </div>
                 </td>
@@ -323,13 +376,18 @@ export default function Products() {
           </tbody>
         </table>
 
-        {!list.length && <div className="empty">No hay productos.</div>}
+        {!list.length && (
+          <div className="empty">
+            {t('products.empty')}
+          </div>
+        )}
       </div>
 
       {show && (
         <ProductForm
           product={edit}
           categories={categories}
+          lang={lang}
           onClose={() => setShow(false)}
           onSaved={() => {
             setShow(false)

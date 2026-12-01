@@ -19,8 +19,8 @@
 
 .product-detail__layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 
@@ -43,6 +43,13 @@
   overflow: hidden;
   aspect-ratio: 1 / 1;
 }
+
+/*wtf*/
+.product-detail__thumbs { 
+  display: flex; 
+  gap: 8px; 
+  overflow-x: auto; 
+} 
 
 .product-detail__main-image img {
   width: 100%;
@@ -257,8 +264,4 @@
   margin-left: var(--space-1);
 }
 
-@media (max-width: 780px) {
-  .product-detail__layout {
-    grid-template-columns: 1fr;
-  }
-}
+@media (min-width: 768px) { .product-detail__layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }

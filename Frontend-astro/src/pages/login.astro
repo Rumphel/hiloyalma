@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import LoginForm from '../components/LoginForm.jsx'
+
+const lang = Astro.locals.lang
 ---
 <Layout title="Iniciar sesión | Hilo y Alma">
-  <LoginForm client:load />
+  <LoginForm client:only="react" lang={lang} />
 </Layout>

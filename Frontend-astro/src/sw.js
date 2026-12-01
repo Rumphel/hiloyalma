@@ -1,4 +1,4 @@
-const VERSION = 'v1'
+const VERSION = 'v2'
 //solo archivos del front
 const seen = new Set()
 const MANIFEST = self.__WB_MANIFEST
@@ -32,8 +32,10 @@ const PLACEHOLDER =
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-const isCatalog = (path) =>
-  path === '/' || path.startsWith('/categoria/') || path.startsWith('/products/')
+const isCatalog = (path) => {
+    const p = path.replace(/^\/en(?=\/|$)/, '') || '/'
+    return p === '/' || p.startsWith('/categoria/') || p.startsWith('/products/')
+}
 
 //Install
 self.addEventListener('install', (event) => {
@@ -213,7 +215,8 @@ async function indexProducts(response) {
     const found = {}
 
     for (const [, id, inner] of html.matchAll(
-      /<a\b[^>]*\bhref="\/products\/([^"?#/]+)"[^>]*>([\s\S]*?)<\/a>/g,
+      ///<a\b[^>]*\bhref="\/products\/([^"?#/]+)"[^>]*>([\s\S]*?)<\/a>/g,
+      /<a\b[^>]*\bhref="\/(?:en\/)?products\/([^"?#/]+)"[^>]*>([\s\S]*?)<\/a>/g,
     )) {
       const name = inner.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/)
       if (!name) continue

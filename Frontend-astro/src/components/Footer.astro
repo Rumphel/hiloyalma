@@ -1,23 +1,29 @@
 ---
 import './Footer.css'
+
+import { langFromPath, localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+const lang = Astro.locals.lang
+const t = getT(lang)
 ---
 <footer class="footer">
   <div class="container footer__inner">
     <div>
       <h2 class="footer__brand">Hilo &amp; Alma</h2>
-      <p class="footer__text">Taller de crochet | Zona Metropolitana de Guadalajara</p>
+      <p class="footer__text">{t('footer.mainText')}</p>
     </div>
     <div class="footer__cols">
       <div>
-        <h3 class="footer__col-title">Contactos</h3>
+        <h3 class="footer__col-title">{t('footer.contactUs')}</h3>
         <p class="footer__text">andy@ceti.mx</p>
         <p class="footer__text">diego@ceti.mx</p>
         <p class="footer__text">genaro@ceti.mx</p>
       </div>
       <div>
-        <h3 class="footer__col-title">Envíos</h3>
-        <p class="footer__text">Entrega local y envío nacional</p>
-        <p class="footer__text">Piezas hechas por encargo</p>
+        <h3 class="footer__col-title">{t('footer.contactUs.ships')}</h3>
+        <p class="footer__text">{t('footer.chupapimuneno')}</p>
+        <p class="footer__text">{t('footer.byOrder')}</p>
       </div>
     </div>
   </div>

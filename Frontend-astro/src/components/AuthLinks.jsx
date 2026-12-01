@@ -3,7 +3,12 @@ import { useAuth } from '../stores/auth'
 import { useCartStore } from '../stores/cart'
 import { getMe } from '../api/auth'
 
-export default function AuthLinks() {
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+export default function AuthLinks({ lang = 'es'}) {
+  const t = getT(lang)
+
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
   const clearCart = useCartStore((s) => s.clearCart)
@@ -25,21 +30,21 @@ export default function AuthLinks() {
   if (!user) {
     return (
       <div className="topbar__auth">
-        <a href="/login" className="topbar__nav-link">Iniciar sesión</a>
-        <a href="/ordenes" className="topbar__nav-link">Mis órdenes</a>
-        <a href="/registro" className="topbar__nav-link">Registrarse</a>
+        <a href="/login" className="topbar__nav-link">{t('auth.login')}</a>
+        <a href="/ordenes" className="topbar__nav-link">{t('auth.myOrders')}</a>
+        <a href="/registro" className="topbar__nav-link">{t('auth.register')}</a>
       </div>
     )
   }
 
   return (
     <div className="topbar__auth">
-      <span className="topbar__user">Hola, {user.username}</span>
-      <a href="/ordenes" className="topbar__nav-link">Mis órdenes</a>
+      <span className="topbar__user">{t('auth.heyThere')} {user.username}</span>
+      <a href="/ordenes" className="topbar__nav-link">{t('auth.myOrders')}</a>
       {user?.rol === 'Admin' && (
-        <a href="/admin" className="topbar__nav-link">Panel de administración</a>
+        <a href="/admin" className="topbar__nav-link">{t('auth.admin')}</a>
         )}
-      <button type="button" className="topbar__logout" onClick={handleLogout}>Salir</button>
+      <button type="button" className="topbar__logout" onClick={handleLogout}>{t('auth.out')}</button>
     </div>
   )
 }

@@ -5,9 +5,16 @@ import ProductCard from '../../components/ProductCard.astro'
 import { fetchCategoryBySlug } from '../../api/catalog'
 import '../../styles/CategoryDetail.css'
 
+import { localizeCategory } from '../../i18n/catalog'
+import { langFromPath, localePath } from '../../i18n/routing'
+import { getT } from '../../i18n/ui'
+const lang = Astro.locals.lang
+const t = getT(lang)
+
 //cambio de condicione porque no decia nada el cabroncillo
 const { slug } = Astro.params
 const category = slug ? await fetchCategoryBySlug(slug) : null
+const cat = category ? localizeCategory(category, lang) : null
 if (!category) {
   Astro.response.status = 404
 } else {
@@ -15,24 +22,24 @@ if (!category) {
 }
 const products: any[] = category?.products ?? []
 ---
-<Layout title={category ? `${category.name} | Hilo y Alma` : 'Colección no encontrada'}>
-  {category ? (
+<Layout title={cat ? `${cat.name} | Hilo y Alma` : t('category.notFound')}>
+  {cat ? (
   <div class="container category-detail">
-    <nav class="category-detail__crumbs" aria-label="Ruta de navegación">
-      <a href="/">Inicio</a> <span aria-hidden="true">/</span> {category.name}
+    <nav class="category-detail__crumbs" aria-label={t('nav.breadcrumb')}>
+      <a href={localePath('/', lang)}>{t('nav.home')}</a> <span aria-hidden="true">/</span> {cat.name}
     </nav>
 
     <div class="category-detail__layout">
       <Sidebar />
       <main class="category-detail__main">
-        <h1 class="category-detail__title">{category.name}</h1>
-        <p class="category-detail__description">{category.description}</p>
+        <h1 class="category-detail__title">{cat.name}</h1>
+        <p class="category-detail__description">{cat.description}</p>
 
         <hr class="stitch-divider" />
 
         {products.length === 0 ? (
           <p class="category-detail__empty">
-            Todavía no hay piezas publicadas en esta colección.
+            {t('category.empty')}
           </p>
         ) : (
           <div class="category-detail__grid">
@@ -43,6 +50,6 @@ const products: any[] = category?.products ?? []
     </div>
   </div>
   ) : (
-    <main class="container"><h1>Colección no encontrada</h1></main>
+    <main class="container"><h1>{t('category.notFound')}</h1></main>
   )}
 </Layout>

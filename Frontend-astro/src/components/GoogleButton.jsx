@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import { getGoogleUrl } from '../api/auth'
 
-export default function GoogleButton() {
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+export default function GoogleButton({ lang = 'es' }) {
+  const t = getT(lang)
+
   const [error, setError] = useState('')
 
   async function handleClick() {
@@ -21,7 +26,7 @@ export default function GoogleButton() {
   return (
     <>
       <button type="button" className="btn auth-google" onClick={handleClick}>
-        Continuar con Google
+        {t('google.cont')}
       </button>
       {error && <p className="auth-form__error" role="alert">{error}</p>}
     </>

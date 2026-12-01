@@ -5,7 +5,12 @@ import { useCartStore } from '../stores/cart'
 import GoogleButton from './GoogleButton.jsx'
 import '../styles/Auth.css'
 
-export default function LoginForm() {
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+export default function LoginForm({ lang = 'es'}) {
+  const t = getT(lang)
+
   const setUser = useAuth((s) => s.setUser)
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
@@ -33,30 +38,30 @@ export default function LoginForm() {
 
   return (
     <div className="container auth-page">
-      <h1 className="auth-page__title">Iniciar sesión</h1>
+      <h1 className="auth-page__title">{t('login.login')}</h1>
 
       <form className="auth-form" onSubmit={handleSubmit}>
         <div className="auth-form__field">
-          <label htmlFor="email">Correo</label>
+          <label htmlFor="email">{t('login.email')}</label>
           <input id="email" name="email" type="email" required autoComplete="email" value={form.email} onChange={handleChange} />
         </div>
         <div className="auth-form__field">
-          <label htmlFor="password">Contraseña</label>
+          <label htmlFor="password">{t('login.pswd')}</label>
           <input id="password" name="password" type="password" required autoComplete="current-password" value={form.password} onChange={handleChange} />
         </div>
 
         {error && <p className="auth-form__error" role="alert">{error}</p>}
 
         <button type="submit" className="btn btn-primary auth-form__submit" disabled={loading}>
-          {loading ? 'Entrando...' : 'Entrar'}
+          {loading ? `${t('login.goIn')}`: `${t('login.ent')}`}
         </button>
       </form>
 
-      <p className="auth-page__divider">o</p>
-      <GoogleButton />
+      <p className="auth-page__divider">{t('login.or')}</p>
+      <GoogleButton lang={lang} />
 
       <p className="auth-page__switch">
-        ¿No tienes cuenta? <a href="/registro">Regístrate</a>
+        {t('login.noAc')} <a href={localePath('/registro', lang)}>{t('login.reg')}</a>
       </p>
     </div>
   )

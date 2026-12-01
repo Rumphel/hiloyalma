@@ -3,5 +3,5 @@ import Layout from '../layouts/Layout.astro'
 import Orders from '../components/Orders.jsx'
 ---
 <Layout title="Mis órdenes | Hilo y Alma">
-  <Orders client:only="react" />
+  <Orders client:only="react" lang={Astro.locals.lang} />
 </Layout>

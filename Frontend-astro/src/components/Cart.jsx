@@ -2,18 +2,23 @@ import { imageUrl } from '../lib/images'
 import { useCart } from '../stores/cart'
 import '../styles/Cart.css'
 
-export default function Cart() {
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
+export default function Cart({ lang = 'es'}) {
   const { items, updateQuantity, removeItem, totals, sync } = useCart()
+  //chingadera de idiomas
+  const t = getT(lang)
 
   return (
     <div className="container cart-page">
-      <h1 className="cart-page__title">Tu carrito</h1>
+      <h1 className="cart-page__title">{t('cart.yourCart')}</h1>
 
       {items.length === 0 ? (
         <div className="cart-page__empty">
-          <p>Todavía no agregas ninguna pieza.</p>
-          <a href="/" className="btn btn-primary">
-            Ver colecciones
+          <p>{t('cart.noOrder')}</p>
+          <a href={localePath('/', lang)} className="btn btn-primary">
+            {t('cart.colections')}
           </a>
         </div>
       ) : (
@@ -28,8 +33,8 @@ export default function Cart() {
                     <p className="cart-item__name">{item.product.name}</p>
                     {(item.customization_text || item.wrap) && (
                       <p className="cart-item__customization">
-                        {item.customization_text && `Personalización: ${item.customization_text}`}
-                        {item.wrap && `${item.customization_text ? ' · ' : ''}Envolver para regalo`}
+                        {item.customization_text && `${t('cart.customText')}: ${item.customization_text}`}
+                        {item.wrap && `${item.customization_text ? ' · ' : ''}${t('cart.gift')}`}
                       </p>
                     )}
                     <p className="price cart-item__price">${unitPrice.toFixed(2)} {item.product.currency} c/u</p>
@@ -42,7 +47,7 @@ export default function Cart() {
                         updateQuantity(item.id, item.quantity - 1)
                         sync()
                       }} disabled={item.quantity <= 1}
-                      aria-label="Disminuir cantidad"
+                      aria-label={t('cart.decrease')}
                     >
                       −
                     </button>
@@ -63,7 +68,7 @@ export default function Cart() {
                         sync()
                       }}
                       disabled={item.quantity >= item.product.stock}
-                      aria-label="Aumentar cantidad"
+                      aria-label={t('cart.increase')}
                     >
                       +
                     </button>
@@ -75,7 +80,7 @@ export default function Cart() {
                     removeItem(item.id)
                     sync()
                   }}>
-                    Quitar
+                    {t('cart.remove')}
                   </button>
                 </li>
               )
@@ -83,18 +88,18 @@ export default function Cart() {
           </ul>
 
           <aside className="cart-summary stitch-border">
-            <h2 className="cart-summary__title">Resumen</h2>
+            <h2 className="cart-summary__title">{t('cart.sumary')}</h2>
             <div className="cart-summary__row">
-              <span>Piezas</span>
+              <span>{t('cart.pieces')}</span>
               <span>{totals.itemCount}</span>
             </div>
             <div className="cart-summary__row cart-summary__row--total">
               <span>Subtotal</span>
               <span>${totals.subtotal.toFixed(2)} {items[0]?.product.currency || 'MXN'}</span>
             </div>
-            <p className="cart-summary__note">Envío y tiempos de entrega se confirman en el checkout.</p>
-            <button className="btn btn-primary cart-summary__cta" onClick={() => window.location.href = '/checkout'}>
-              Continuar al checkout
+            <p className="cart-summary__note">{t('cart.shipDel')}</p>
+            <button className="btn btn-primary cart-summary__cta" onClick={() => window.location.href = localePath('/checkout', lang)}>
+              {t('cart.checkout')}
             </button>
           </aside>
         </div>

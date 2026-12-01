@@ -11,6 +11,13 @@ const onNetlify = Boolean(process.env.NETLIFY)
 export default defineConfig({
   output: 'server',
   adapter: onNetlify ? netlify() : node({ mode: 'standalone' }),
+  //pa poner en ingles el pedo este
+  i18n: {
+    defaultLocale: 'es',
+    locales: ['es', 'en'],
+    routing: { prefixDefaultLocale: false },
+  },
+
   build: { inlineStylesheets: 'always' },
   integrations: [
     react(),

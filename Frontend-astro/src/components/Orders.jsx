@@ -3,6 +3,9 @@ import { getOrders } from '../api/orders'
 import { useAuth } from '../stores/auth'
 import '../styles/Orders.css'
 
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+
 const statusLabels = {
   Pending: 'Pendiente',
   Confirmed: 'Confirmada',
@@ -23,7 +26,9 @@ function formatDate(value) {
   })
 }
 
-export default function Orders() {
+export default function Orders({ lang = 'es'}) {
+  const t = getT(lang)
+
   const token = useAuth((state) => state.user?.token)
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
@@ -61,23 +66,23 @@ export default function Orders() {
 
   return (
     <main className="container orders-page">
-      <h1 className="orders-page__title">Mis órdenes</h1>
+      <h1 className="orders-page__title">{t('orders.myOrders')}</h1>
 
       {!token ? (
         <div className="orders-page__message">
-          <p>Inicia sesión para consultar el historial de tus órdenes.</p>
-          <a className="btn btn-primary" href="/login">Iniciar sesión</a>
+          <p>{t('orders.log')}</p>
+          <a className="btn btn-primary" href={localePath('/login', lang)}>{t('orders.login')}</a>
         </div>
       ) : loading ? (
-        <p className="orders-page__message" role="status">Cargando tus órdenes...</p>
+        <p className="orders-page__message" role="status">{t('orders.loading')}</p>
       ) : error ? (
         <div className="orders-page__message orders-page__message--error" role="alert">
           <p>{error}</p>
         </div>
       ) : orders.length === 0 ? (
         <div className="orders-page__message">
-          <p>Aún no tienes órdenes.</p>
-          <a className="btn btn-primary" href="/">Explorar productos</a>
+          <p>{t('orders.noOrders')}</p>
+          <a className="btn btn-primary" href={localePath('/', lang)}>{t('orders.explore')}</a>
         </div>
       ) : (
         <div className="orders-list">
@@ -88,8 +93,8 @@ export default function Orders() {
               <article className="order-card stitch-border" key={order.id}>
                 <header className="order-card__header">
                   <div>
-                    <h2>Orden <span>#{order.id.slice(0, 8)}</span></h2>
-                    <p>Realizada el {formatDate(order.createdAt)}</p>
+                    <h2>{t('orders.order')} <span>#{order.id.slice(0, 8)}</span></h2>
+                    <p>{t('orders.created')} {formatDate(order.createdAt)}</p>
                   </div>
                   <span className={`order-card__status order-card__status--${status?.toLowerCase() || 'unknown'}`}>
                     {statusLabels[status] || status || 'Estado desconocido'}
@@ -121,12 +126,12 @@ export default function Orders() {
                             </p>
                           )}
                           {item.customization?.description && (
-                            <p>Personalización: {item.customization.description}</p>
+                            <p>{t('cart.customText')}: {item.customization.description}</p>
                           )}
-                          {item.customization?.isWrap && <p>Envolver para regalo</p>}
+                          {item.customization?.isWrap && <p>{t('cart.gift')}</p>}
                         </div>
                         <div className="order-item__details">
-                          <span>Cantidad: {item.quantity}</span>
+                          <span>{t('orders.quantity')} {item.quantity}</span>
                           {item.product && (
                             <span className="price">
                               ${(Number(item.product.price) * item.quantity).toFixed(2)} {item.product.currency}
@@ -139,7 +144,7 @@ export default function Orders() {
                 </ul>
 
                 <footer className="order-card__footer">
-                  <h3>Dirección de entrega</h3>
+                  <h3>{t('orders.shipAd')}</h3>
                   <address>
                     {order.address.street}, {order.address.city}, {order.address.state},{' '}
                     {order.address.zipCode}, {order.address.country}

@@ -1,0 +1,8 @@
+---
+import AdminLayout from '../../admin/layouts/AdminLayout.astro'
+import Products from '../../admin/components/Products.jsx'
+---
+
+<AdminLayout title="Administrar productos">
+  <Products client:only="react" lang={Astro.locals.lang} />
+</AdminLayout>

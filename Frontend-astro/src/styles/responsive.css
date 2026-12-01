@@ -1,0 +1,44 @@
+/* Mobile-first: la base está pensada para 360 px y sube con min-width */
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --gutter: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip; /* red de seguridad: la causa real se corrige en cada componente */
+}
+
+img, video, canvas { max-width: 100%; height: auto; }
+h1, h2, h3, p, a { overflow-wrap: break-word; }
+
+/* Contenido: ancho máximo y márgenes que respetan el notch en horizontal */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
+}
+
+/* Barra superior */
+.topbar__inner,
+.topbar__right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topbar__inner { justify-content: space-between; }
+
+/* Teléfono en horizontal: la altura es poca, se compacta */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar { position: static; }
+  .hero { padding-block: 16px; min-height: 0; }
+}

@@ -9,6 +9,11 @@ import { getMe } from '../api/auth'
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js'
 import { createOrder, payOrder, createPayPalOrder, capturePayPalOrder } from '../api/orders'
 
+//idiomas
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+//const t = getT(lang)
+
 const PAYPAL_CLIENT_ID = import.meta.env.PUBLIC_PAYPAL_CLIENT_ID
 
 if (import.meta.env.PUBLIC_MP_PUBLIC_KEY) {
@@ -27,7 +32,9 @@ const initialForm = {
   paymentMethod: 'card',
 }
 
-export default function Checkout() {
+export default function Checkout({ lang = 'es'}) {
+  const t = getT(lang)
+
   const { items, totals, clearCart } = useCart()
   const [form, setForm] = useState(initialForm)
   const [placed, setPlaced] = useState(false)
@@ -169,8 +176,8 @@ export default function Checkout() {
   if (!user && !placed) {
     return (
       <div className="container checkout-page">
-        <p>Para confirmar tu pedido necesitas iniciar sesión.</p>
-        <a href="/login" className="btn btn-primary">Iniciar sesión</a>
+        <p>{t('checkout.needLogIn')}</p>
+        <a href="/login" className="btn btn-primary">{t('checkout.logIn')}</a>
       </div>
     )
   }
@@ -178,9 +185,9 @@ export default function Checkout() {
   if (items.length === 0 && !placed) {
     return (
       <div className="container checkout-page">
-        <p>Tu carrito está vacío.</p>
+        <p>{t('checkout.emptyCart')}</p>
         <a href="/" className="btn btn-primary">
-          Ver colecciones
+          {t('checkout.seeColections')}
         </a>
       </div>
     )
@@ -189,13 +196,12 @@ export default function Checkout() {
   if (placed) {
     return (
       <div className="container checkout-page checkout-page--confirm">
-        <h1>¡Pedido recibido!</h1>
+        <h1>{t('checkout.payRec')}</h1>
         <p>
-          Te escribiremos a <strong>{form.email || 'tu correo'}</strong> para confirmar tiempos de
-          tejido y entrega.
+          {t('checkout.contact')} <strong>{form.email || 'tu correo'}</strong> {t('checkout.confirmation')}
         </p>
         <button className="btn btn-primary" onClick={() => window.location.href = '/'}>
-          Volver al inicio
+          {t('checkout.backToHome')}
         </button>
       </div>
     )
@@ -206,8 +212,8 @@ export default function Checkout() {
     if (orderInfo.method === 'paypal') {
     return (
       <div className="container checkout-page">
-        <h1 className="checkout-page__title">Pago con PayPal</h1>
-        <p>Total a pagar: ${orderInfo.total.toFixed(2)} MXN</p>
+        <h1 className="checkout-page__title">PayPal</h1>
+        <p>Total: ${orderInfo.total.toFixed(2)} MXN</p>
         <PayPalScriptProvider options={{ 'client-id': PAYPAL_CLIENT_ID, currency: 'MXN' }}>
           <PayPalButtons
             style={{ layout: 'vertical' }}
@@ -232,8 +238,8 @@ export default function Checkout() {
 
     return (
       <div className="container checkout-page">
-        <h1 className="checkout-page__title">Pago con tarjeta</h1>
-        <p>Total a pagar: ${orderInfo.total.toFixed(2)} MXN</p>
+        <h1 className="checkout-page__title">{t('checkout.card')}</h1>
+        <p>{t('checkout.total')} ${orderInfo.total.toFixed(2)} MXN</p>
         <CardPayment
           initialization={{ amount: orderInfo.total, payer: { email: form.email } }}
           onSubmit={handleCardSubmit}
@@ -249,16 +255,16 @@ export default function Checkout() {
 
       <div className="checkout-page__layout">
         <form className="checkout-form" onSubmit={handleSubmit}>
-          <h2>Datos de envío</h2>
+          <h2>{t('checkout.shippingDetails')}</h2>
 
           <div className="checkout-form__field">
-            <label htmlFor="fullName">Nombre completo</label>
+            <label htmlFor="fullName">{t('checkout.name')}</label>
             <input type="text" id="fullName" name="fullName" required value={form.fullName} onChange={handleChange} />
           </div>
 
           <div className="checkout-form__row">
             <div className="checkout-form__field">
-              <label htmlFor="email">Correo</label>
+              <label htmlFor="email">{t('checkout.mail')}</label>
               <input
                 id="email"
                 name="email"
@@ -269,7 +275,7 @@ export default function Checkout() {
               />
             </div>
             <div className="checkout-form__field">
-              <label htmlFor="phone">Teléfono</label>
+              <label htmlFor="phone">{t('checkout.phone')}</label>
               <input type="tel" maxLength="10" minLength="10" pattern="[0-9]{10}" placeholder="Ej: 3312345678" id="phone" name="phone" required value={form.phone} onChange={handleChange} />
             </div>
           </div>
@@ -279,7 +285,7 @@ export default function Checkout() {
 
           {savedAddresses.length > 0 && (
             <div className="checkout-form__field">
-              <label>Dirección de envío</label>
+              <label>{t('checkout.address')}</label>
 
               {savedAddresses.map((a) => (
                 <div key={a.id} className="saved-address">
@@ -287,14 +293,14 @@ export default function Checkout() {
                     <input className="mfn" type="radio" name="addressChoice" checked={addressChoice === a.id} onChange={() => setAddressChoice(a.id)}/>{' '}
                     {a.street}, {a.city}, {a.state}, {a.zipCode}, {a.country}
                   </label>
-                  <button type="button" className="saved-address__remove" onClick={() => handleRemoveAddress(a.id)}>Eliminar</button>
+                  <button type="button" className="saved-address__remove" onClick={() => handleRemoveAddress(a.id)}>{t('checkout.delete')}</button>
                 </div>
               ))}
 
               <div className="saved-address">
                 <label className="liveAid">
                   <input className="mfn" type="radio" name="addressChoice" checked={addressChoice === 'new'} onChange={() => setAddressChoice('new')}/>{' '}
-                  Ingresar una nueva dirección
+                  {t('checkout.newAddress')}
                 </label>
               </div>
 
@@ -304,59 +310,59 @@ export default function Checkout() {
           {addressChoice === 'new' && (
             <>
               <div className="checkout-form__field">
-                <label htmlFor="address">Dirección</label>
+                <label htmlFor="address">{t('checkout.nAddress')}</label>
                 <input type="text" autoComplete="address-line1" placeholder="Av. Juárez 123" id="address" name="address" required value={form.address} onChange={handleChange} />
               </div>
 
               <div className="checkout-form__field">
-                <label htmlFor="city">Ciudad</label>
+                <label htmlFor="city">{t('checkout.city')}</label>
                 <input type="text" id="city" autoComplete="address-level2" placeholder="Ej: Guadalajara" name="city" required value={form.city} onChange={handleChange} />
               </div>
 
               <div className="checkout-form__row">
                 <div className="checkout-form__field">
-                <label htmlFor="state">Estado</label>
+                <label htmlFor="state">{t('checkout.state')}</label>
                 <input type="text" id="state" name="state" required value={form.state} onChange={handleChange} />
               </div>
 
               <div className="checkout-form__field">
-                <label htmlFor="zipCode">Código Postal</label>
+                <label htmlFor="zipCode">{t('checkout.zipCode')}</label>
                 <input type="text" id="zipCode" name="zipCode" required value={form.zipCode} onChange={handleChange} />
               </div>
               </div>
 
               <div className="checkout-form__field">
-                <label htmlFor="country">País</label>
+                <label htmlFor="country">{t('checkout.country')}</label>
                 <input type="text" id="country" name="country" required value={form.country} onChange={handleChange} />
               </div>
 
               <label className="checkout-form__check">
                 <input type="checkbox" checked={saveForLater} onChange={(e) => setSaveForLater(e.target.checked)}/>{' '}
-                Guardar esta dirección para mi próxima compra
+                {t('checkout.saveAddress')}
               </label>
             </>
           )}
 
 
 
-          <h2>Pago</h2>
+          <h2>{t('checkout.payment')}</h2>
           <div className="checkout-form__field">
-            <label htmlFor="paymentMethod">Método de pago</label>
+            <label htmlFor="paymentMethod">{t('checkout.payMethod')}</label>
             <select id="paymentMethod" name="paymentMethod" value={form.paymentMethod} onChange={handleChange}>
-              <option value="card">Tarjeta de crédito o débito</option>
-              <option value="spei">Transferencia SPEI</option>
-              <option value="oxxo">Efectivo en OXXO</option>
-              {PAYPAL_CLIENT_ID && <option value="paypal">PayPal</option>}
+              <option value="card">{t('checkout.debitOrCredit')}</option>
+              <option value="spei">{t('checkout.spei')}</option>
+              <option value="oxxo">{t('checkout.oxxo')}</option>
+              {PAYPAL_CLIENT_ID && <option value="paypal">{t('checkout.paypal')}</option>}
             </select>
           </div>
 
           <button type="submit" className="btn btn-primary checkout-form__submit">
-            Confirmar pedido = ${totals.subtotal.toFixed(2)} {items[0]?.product.currency || 'MXN'}
+            {t('checkout.confirm')} = ${totals.subtotal.toFixed(2)} {items[0]?.product.currency || 'MXN'}
           </button>
         </form>
 
         <aside className="checkout-summary stitch-border">
-          <h2 className="checkout-summary__title">Tu pedido</h2>
+          <h2 className="checkout-summary__title">{t('checkout.yourOrder')}</h2>
           <ul className="checkout-summary__list">
             {items.map((item) => {
               const unitPrice = item.product.price
@@ -366,8 +372,8 @@ export default function Checkout() {
                     {item.product.name} × {item.quantity}
                     {(item.customization_text || item.wrap) && (
                       <span className="checkout-summary__custom">
-                        {item.customization_text && ` · Personalización: ${item.customization_text}`}
-                        {item.wrap && ' · Envolver para regalo'}
+                        {item.customization_text && ` · ${t('cart.customText')}: ${item.customization_text}`}
+                        {item.wrap && ` · ${t('cart.gift')}`}
                       </span>
                     )}
                   </span>

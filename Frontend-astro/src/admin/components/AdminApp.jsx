@@ -8,16 +8,22 @@ import Orders from './Orders.jsx'
 import Graphs from './Graphs.jsx'
 import Inventory from './Inventory.jsx'
 
+import LanguageSwitcher from '../../components/LanguageSwitcher.jsx'
+
+import { localePath } from '../../i18n/routing.js'
+import { getT } from '../../i18n/ui'
+
 const links = [
-  ['dashboard', 'Dashboard'],
-  ['products', 'Productos'],
-  ['categories', 'Categorías'],
-  ['orders', 'Órdenes'],
-  ['graphs', 'Gráficas'],
-  ['inventory', 'Inventario'],
+  ['dashboard', 'adminapp.dash'],
+  ['products', 'adminapp.prod'],
+  ['categories', 'adminapp.cat'],
+  ['orders', 'adminapp.ord'],
+  ['graphs', 'adminapp.grap'],
+  ['inventory', 'adminapp.inv'],
 ]
 
-export default function AdminApp() {
+export default function AdminApp({ lang = 'es'}) {
+  const t = getT(lang)
   const user = useAuth((s) => s.user)
   const logout = useAuth((s) => s.logout)
   const clearCart = useCartStore((s) => s.clearCart)
@@ -32,7 +38,9 @@ export default function AdminApp() {
     else if (!esAdmin) window.location.href = '/'
   }, [user, esAdmin])
 
-  const current = useMemo(() => links.find((x) => x[0] === section)?.[1] || 'Dashboard', [section])
+  //const current = useMemo(() => t(links.find((x) => x[0] === section)?.[1] || 'Dashboard'), [section, lang])
+  const currentKey = links.find(([id]) => id === section)?.[1]
+  const current = t(currentKey || 'adminapp.dash')
 
   if (!esAdmin) return null
 
@@ -46,30 +54,31 @@ export default function AdminApp() {
   return (
     <div className="admin-shell">
       <aside className="sidebar">
-        <div className="brand">Hilo y Alma <span> <br></br>Panel del admin</span></div>
+        <div className="brand">Hilo y Alma <span> <br></br>{t('auth.admin')}</span></div>
         <nav className="nav">
-          {links.map(([id, label]) => (
-            <a href={`#${id}`} className={section === id ? 'active' : ''} onClick={(e) => { e.preventDefault(); setSection(id) }} key={id}>{label}</a>
+          {links.map(([id, key]) => (
+            <a href={`#${id}`} className={section === id ? 'active' : ''} onClick={(e) => { e.preventDefault(); setSection(id) }} key={id}>{t(key)}</a>
           ))}
         </nav>
       </aside>
       <main className="main">
         <div className="mobile-nav">
-          {links.map(([id, label]) => (
-            <button className="btn secondary" onClick={() => setSection(id)} key={id}>{label}</button>
+          {links.map(([id, key]) => (
+            <button className="btn secondary" onClick={() => setSection(id)} key={id}>{t(key)}</button>
           ))}
         </div>
         <div className="topbar">
           <h1>{current}</h1>
-          <a href="/" className="btn secondary">Volver a la tienda</a>
-          <button className="btn secondary" onClick={handleLogout}>Cerrar sesión</button>
+          <LanguageSwitcher lang={lang}/>
+          <a href="/" className="btn secondary">{t('adminapp.store')}</a>
+          <button className="btn secondary" onClick={handleLogout}>{t('adminapp.log')}</button>
         </div>
-        {section === 'dashboard' && <Dashboard />}
-        {section === 'products' && <Products />}
-        {section === 'categories' && <Categories />}
-        {section === 'orders' && <Orders />}
-        {section === 'graphs' && <Graphs />}
-        {section === 'inventory' && <Inventory />}
+        {section === 'dashboard' && <Dashboard lang={lang} />}
+        {section === 'products' && <Products lang={lang} />}
+        {section === 'categories' && <Categories lang={lang} />}
+        {section === 'orders' && <Orders lang={lang} />}
+        {section === 'graphs' && <Graphs lang={lang} />}
+        {section === 'inventory' && <Inventory lang={lang} />}
       </main>
     </div>
   )

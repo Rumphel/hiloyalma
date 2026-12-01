@@ -3,6 +3,8 @@
   color: var(--color-paper);
   margin-top: var(--space-5);
   padding-top: var(--space-5);
+
+  padding-bottom: calc(16px + var(--safe-bottom));
 }
 
 .footer__inner {

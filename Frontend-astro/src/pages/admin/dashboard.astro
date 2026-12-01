@@ -1,0 +1,7 @@
+---
+import AdminLayout from '../../admin/layouts/AdminLayout.astro'
+import Dashboard from '../../admin/components/Dashboard'
+---
+<AdminLayout title="Panel de administración">
+  <Dashboard client:only="react" lang={Astro.locals.lang}/>
+</AdminLayout>

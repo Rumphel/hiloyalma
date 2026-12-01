@@ -1,4 +1,8 @@
 import React, { useEffect, useState } from 'react'
+
+import { localePath } from '../../i18n/routing.js'
+import { getT } from '../../i18n/ui'
+
 import {
   createCategory,
   deleteCategory,
@@ -6,7 +10,9 @@ import {
   updateCategory,
 } from '../api/admin'
 
-export default function Categories() {
+export default function Categories({ lang = 'es'}) {
+  const t = getT(lang)
+
   const [items, setItems] = useState([])
   const [edit, setEdit] = useState(null)
   const [error, setError] = useState('')
@@ -68,7 +74,7 @@ export default function Categories() {
   return (
     <div className="grid grid-2">
       <div className="card">
-        <h2>{edit ? 'Editar categoría' : 'Nueva categoría'}</h2>
+        <h2>{edit ? `${t('dashboard.edit')}` : `${t('dashboard.new')}`}</h2>
         {error && <div className="alert">{error}</div>}
 
         <form className="form" onSubmit={save}>
@@ -83,7 +89,7 @@ export default function Categories() {
           </div>
 
           <div className="field">
-            <label>Nombre</label>
+            <label>{t('dashboard.name')}</label>
             <input
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -92,7 +98,7 @@ export default function Categories() {
           </div>
 
           <div className="field">
-            <label>Descripción</label>
+            <label>{t('dashboard.description')}</label>
             <textarea
               value={form.description}
               onChange={(e) =>
@@ -103,7 +109,7 @@ export default function Categories() {
 
           <div className="actions">
             <button className="btn" disabled={busy}>
-              {busy ? 'Guardando...' : 'Guardar'}
+              {busy ? `${t('dashboard.saving')}` : `${t('dashboard.save')}`}
             </button>
             {edit && (
               <button
@@ -111,7 +117,7 @@ export default function Categories() {
                 className="btn secondary"
                 onClick={() => open(null)}
               >
-                Cancelar
+                {t('dashboard.cancel')}
               </button>
             )}
           </div>
@@ -119,13 +125,13 @@ export default function Categories() {
       </div>
 
       <div className="card table-wrap">
-        <h2>Categorías</h2>
+        <h2>{t('dashboard.cats')}</h2>
         <table className="table">
           <thead>
             <tr>
-              <th>Nombre</th>
+              <th>{t('dashboard.name')}</th>
               <th>Slug</th>
-              <th>Acciones</th>
+              <th>{t('dashboard.actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -139,13 +145,13 @@ export default function Categories() {
                       className="btn secondary"
                       onClick={() => open(c)}
                     >
-                      Editar
+                      {t('dashboard.e')}
                     </button>
                     <button
                       className="btn danger"
                       onClick={() => remove(c)}
                     >
-                      Eliminar
+                      {t('dashboard.delete')}
                     </button>
                   </div>
                 </td>

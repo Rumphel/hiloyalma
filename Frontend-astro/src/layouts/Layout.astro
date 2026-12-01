@@ -1,28 +1,43 @@
 ---
 import '../styles/tokens.css'
+import '../styles/responsive.css'
 import TopBar from '../components/TopBar.astro'
 import Footer from '../components/Footer.astro'
 import CartBootstrap from '../components/CartBootstrap.jsx'
 
-const {
-  title = 'Hilo y Alma',
-  description = 'Taller de crochet en Guadalajara: figuras, llaveros y decoración tejidos a mano.',
-} = Astro.props
+import { getT } from '../i18n/ui'
+
+const lang = Astro.locals.lang
+const t = getT(lang)
+
+const { title = 'Hilo y Alma', description = t('meta.description') } = Astro.props
 
 const apiUrl = import.meta.env.PUBLIC_API_URL
 const apiOrigin = apiUrl ? new URL(apiUrl).origin : null
+
+//en espanol es la misma url que en ingles pero en ingles en lang=en
+const base = new URL(Astro.url)
+base.searchParams.delete('lang')
+const urlEs = base.toString()
+const withEn = new URL(base)
+withEn.searchParams.set('lang', 'en')
+const urlEn = withEn.toString()
+const canonical = lang === 'en' ? urlEn : urlEs
 ---
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#8b3a3a" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
-
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#8b3a3a" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es" href={urlEs} />
+    <link rel="alternate" hreflang="en" href={urlEn} />
+    <link rel="alternate" hreflang="x-default" href={urlEs} />
     {apiOrigin && <link rel="preconnect" href={apiOrigin} />}
     <title>{title}</title>
   </head>
@@ -30,12 +45,11 @@ const apiOrigin = apiUrl ? new URL(apiUrl).origin : null
     <CartBootstrap client:only="react" />
     <TopBar />
     <slot />
+    <Footer />
 
     <script>
       import { registerSW } from 'virtual:pwa-register'
       registerSW({ immediate: true })
     </script>
-
-    <Footer />
   </body>
 </html>

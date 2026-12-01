@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Cart from '../components/Cart.jsx'
+
+const lang = Astro.locals.lang
 ---
 <Layout title="Carrito | Hilo y Alma">
-  <Cart client:only="react" />
+  <Cart client:only="react" lang={lang} />
 </Layout>

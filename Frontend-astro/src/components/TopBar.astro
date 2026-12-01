@@ -4,26 +4,31 @@ import { Image } from 'astro:assets'
 import carritoImg from '../assets/carrito.png'
 import CartCount from './CartCount.jsx'
 import AuthLinks from './AuthLinks.jsx'
+
+import LanguageSwitcher from './LanguageSwitcher.astro'
+import { localePath } from '../i18n/routing'
+import { getT } from '../i18n/ui'
+const lang = Astro.locals.lang
+const t = getT(lang)
 ---
 <header class="topbar">
   <div class="container topbar__inner">
-    <a href="/" class="topbar__brand">
+    <a href={localePath('/', lang)} class="topbar__brand">  
       <span class="topbar__brand-mark" aria-hidden="true">✳</span>
       <span>Hilo <em>y</em> Alma</span>
     </a>
 
     <div class="topbar__right">
+      <LanguageSwitcher />
       <div class="topbar__auth">
-        <AuthLinks client:idle />
+        <AuthLinks client:only="react" lang={lang} />
       </div>
 
-      <a href="/carrito" class="topbar__cart">
-        <Image class="topbar__cart-image"
-          src={carritoImg} alt="" width={48} height={48} format="webp" loading="eager"
-        />
-        <span>Carrito</span>
+      <a href={localePath('/carrito', lang)} class="topbar__cart">
+        <Image class="topbar__cart-image" src={carritoImg} alt="" width={48} height={48} format="webp" loading="eager" />
+        <span>{t('nav.cart')}</span>
         <span class="topbar__cart-count">
-          <CartCount client:idle />
+          <CartCount client:only="react" />
         </span>
       </a>
     </div>

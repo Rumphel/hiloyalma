@@ -1,0 +1,48 @@
+---
+import { languages, getT } from '../i18n/ui'
+import { langFromPath, stripLang, localePath } from '../i18n/routing'
+
+const lang = Astro.locals.lang
+const t = getT(lang)
+
+const hrefFor = (code: string) => {
+  const url = new URL(Astro.url)
+  url.searchParams.set('lang', code)
+  return url.pathname + url.search
+}
+---
+<nav class="lang-switcher" aria-label={t('nav.language')}>
+  {Object.entries(languages).map(([code, label]) => (
+    <a
+      href={hrefFor(code)}
+      hreflang={code}
+      lang={code}
+      title={label}
+      aria-label={label}
+      aria-current={code === lang ? 'true' : undefined}
+      class:list={['lang-switcher__link', { 'is-active': code === lang }]}
+    >{code.toUpperCase()}</a>
+  ))}
+</nav>
+
+<style>
+  .lang-switcher {
+    display: inline-flex;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .lang-switcher__link {
+    min-width: 40px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--color-ink-soft);
+  }
+  .lang-switcher__link.is-active {
+    background: var(--color-thread);
+    color: var(--color-paper-soft);
+  }
+</style>

@@ -5,6 +5,11 @@ import { fetchProductById } from '../../api/catalog'
 import '../../styles/ProductDetail.css'
 import { imageUrl } from '../../lib/images'
 
+import { langFromPath, localePath } from '../../i18n/routing'
+import { getT } from '../../i18n/ui'
+const lang = Astro.locals.lang
+const t = getT(lang)
+
 const { id } = Astro.params
 const product = id ? await fetchProductById(id) : null
 if (!product) {
@@ -16,12 +21,12 @@ const category = product?.category
 const images: { url: string; alt?: string }[] = product?.images ?? []
 const mainImage = images[0]
 ---
-<Layout title={product ? `${product.name} | Hilo y Alma` : 'Producto no encontrado'}>
+<Layout title={product ? `${product.name} | Hilo y Alma` : t('product.notFound')}>
   {product ? (
   <div class="container product-detail">
     <nav class="product-detail__crumbs" aria-label="Ruta de navegación">
-      <a href="/">Inicio</a> <span aria-hidden="true">/</span>{' '}
-      {category && <a href={`/categoria/${category.slug}`}>{category.name}</a>}{' '}
+      <a href={localePath('/', lang)}>{t('nav.home')}</a> <span aria-hidden="true">/</span>{' '}
+      {category && <a href={localePath(`/categoria/${category.slug}`, lang)}>{category.name}</a>}{' '}
       <span aria-hidden="true">/</span> {product.name}
     </nav>
 
@@ -31,7 +36,7 @@ const mainImage = images[0]
           {mainImage ? (
             <img src={imageUrl(mainImage.url)} alt={mainImage.alt || product.name} width="800" height="800" loading="eager" fetchpriority="high" decoding="async" />
           ) : (
-            <div class="product-detail__no-image">Sin imagen</div>
+            <div class="product-detail__no-image">{t('product.noImage')}</div>
           )}
         </div>
         {images.length > 1 && (
@@ -52,13 +57,15 @@ const mainImage = images[0]
 
         <dl class="product-detail__facts">
           <div>
-            <dt>Disponibilidad</dt>
+            <dt>{t('product.availability')}</dt>
             <dd
               id="product-stock"
               data-product-id={product.id}
               data-stock={product.stock}
+              data-template={t('product.stock', { n: '{n}' })}
+              data-soldout={t('product.soldOut')}
               aria-live="polite"
-            >{product.stock > 0 ? `${product.stock} piezas` : 'Agotado'}</dd>
+            >{product.stock > 0 ? t('product.stock', { n: product.stock }) : t('product.soldOut')}</dd>
           </div>
         </dl>
 
@@ -69,23 +76,28 @@ const mainImage = images[0]
     </div>
   </div>
   ) : (
-    <main class="container"><h1>Producto no encontrado</h1></main>
+    <main class="container"><h1>{t('product.notFound')}</h1></main>
   )}
 </Layout>
 
 <script>
-  const stockElement = document.querySelector('#product-stock')
+  const stockElement = document.querySelector<HTMLElement>('#product-stock')
   const productId = stockElement?.getAttribute('data-product-id')
+
+  const fmt = (stock: number) =>
+    stock > 0
+      ? (stockElement?.dataset.template || '{n}').replace('{n}', String(stock))
+      : stockElement?.dataset.soldout ?? ''
 
   async function startStockUpdates() {
     if (!stockElement || !productId) return
 
-    const { subscribeToStockUpdates } = await import('../../api/catalog')
+    const { subscribeToStockUpdates } = await import('../../api/catalog') // en español: '../../api/catalog'
 
     subscribeToStockUpdates(
       productId,
       ({ stock }) => {
-        stockElement.textContent = stock > 0 ? `${stock} piezas` : 'Agotado'
+        stockElement.textContent = fmt(stock)
         stockElement.dataset.stock = String(stock)
         window.dispatchEvent(new CustomEvent('product-stock-updated', {
           detail: { productId, stock },
@@ -101,3 +113,32 @@ const mainImage = images[0]
     setTimeout(startStockUpdates, 1500)
   }
 </script>
+
+<!--<script>
+  const stockElement = document.querySelector('#product-stock')
+  const productId = stockElement?.getAttribute('data-product-id')
+
+  async function startStockUpdates() {
+    if (!stockElement || !productId) return
+
+    const { subscribeToStockUpdates } = await import('../../api/catalog')
+
+    subscribeToStockUpdates(
+      productId,
+      ({ stock }) => {
+        stockElement.textContent = stock > 0 ? `${stock} piezas` : 'Agotado',
+        //stockElement.dataset.stock = String(stock),
+        window.dispatchEvent(new CustomEvent('product-stock-updated', {
+          detail: { productId, stock },
+        }))
+      },
+      (error) => console.error('No se pudo actualizar el inventario del producto.', error),
+    )
+  }
+
+  if ('requestIdleCallback' in window) {
+    requestIdleCallback(startStockUpdates, { timeout: 3000 })
+  } else {
+    setTimeout(startStockUpdates, 1500)
+  }
+</script>-->
